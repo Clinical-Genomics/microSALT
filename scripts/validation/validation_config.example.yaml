@@ -48,6 +48,8 @@ suites:
     project: VAL5100 # synthetic project the R-tests run under
     assembly_accession: GCF_000013425.1 # S. aureus NCTC 8325; adapt to the base case organism
     bogus_accession: GCF_000000000.0
-    organism_without_mlst: Mycoplasma genitalium # must have no pubMLST scheme
+    # Must match no pubMLST database. A made-up binomial is deterministic; real species can gain
+    # a scheme at any time (Mycoplasma genitalium has one, so it does not work here).
+    organism_without_mlst: Validationella nonexistens
   versioning:
     case: refinedpuma
