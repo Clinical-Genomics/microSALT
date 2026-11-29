@@ -17,10 +17,17 @@ def job_states(job_ids: list[str]) -> dict[str, str]:
         capture_output=True,
         text=True,
     )
+    if proc.returncode != 0:
+        return {}
     states = {}
     for line in proc.stdout.splitlines():
-        job, _, state = line.partition("|")
-        states[job.strip()] = state.strip().split()[0] if state.strip() else "UNKNOWN"
+        fields = line.split("|")
+        if len(fields) < 2 or not fields[0].strip():
+            continue
+        job = fields[0].strip()
+        state = fields[1].strip()
+        # sacct -P may add a trailing delimiter and annotate e.g. "CANCELLED by 123".
+        states[job] = state.split()[0].rstrip("+") if state else "UNKNOWN"
     return states
 
 
