@@ -6,7 +6,7 @@ When all tests done and successful and PR is approved by codeowners, follow thes
 1. Select "Squash and merge" to merge branch into default branch (master).
 1. Deploy master to stage:
     1. Log in to appropriate server `ssh <server.scilifelab.se>`
-    1. The deploy script must run as `hiseq.clinical`: `sudo -iu hiseq.clinical`, then `us`
+    1. `us`
     1. Install microSALT:
         ```shell
         bash /home/proj/stage/servers/resources/hasta.scilifelab.se/update-microsalt.sh -e stage -b master
@@ -15,7 +15,7 @@ When all tests done and successful and PR is approved by codeowners, follow thes
         the release includes one), `-d` reinstall all dependencies.
 1. Deploy master to production:
     1. Log in to appropriate server `ssh <server.scilifelab.se>`
-    1. `sudo -iu hiseq.clinical`, then `up`
+    1. `up`
     1. Install microSALT:
         ```shell
         bash /home/proj/production/servers/resources/hasta.scilifelab.se/update-microsalt.sh -e production -b master
