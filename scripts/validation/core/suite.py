@@ -148,13 +148,17 @@ class Suite:
             **kwargs,
         )
 
+    def required_checks(self) -> tuple[str, ...]:
+        """Check keys that must pass, excluding optional checks."""
+        return ()
+
     def result(self) -> str:
-        """Do not report PASS while an existing check is pending or unavailable."""
-        checks = list(self.state.checks(f"{self.name}/").values())
-        if not checks:
-            return "-"
-        if any(c["passed"] is False for c in checks):
+        required = self.required_checks()
+        if not required:
+            return "INCOMPLETE"
+        checks = [self.get_check(key) for key in required]
+        if any(check and check["passed"] is False for check in checks):
             return "FAIL"
-        if any(c["passed"] is None for c in checks):
+        if any(not check or check["passed"] is None for check in checks):
             return "INCOMPLETE"
         return "PASS"

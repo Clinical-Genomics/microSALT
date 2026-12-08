@@ -231,13 +231,8 @@ class VersioningSuite(Suite):
             f"expected {expected_ids}; returned {all_ids}",
         )
 
-    def result(self) -> str:
-        checks = [self.get_check(key) for key, _ in self.LABELS]
-        if any(check and check["passed"] is False for check in checks):
-            return "FAIL"
-        if any(not check or check["passed"] is None for check in checks):
-            return "INCOMPLETE"
-        return "PASS"
+    def required_checks(self) -> tuple[str, ...]:
+        return tuple(key for key, _ in self.LABELS)
 
     def render(self) -> list[str]:
         lines = table(

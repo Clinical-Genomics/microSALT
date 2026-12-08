@@ -154,6 +154,9 @@ class QcIntegritySuite(Suite):
             f"{field} back to {original!r}",
         )
 
+    def required_checks(self) -> tuple[str, ...]:
+        return tuple(key for key, _ in self.LABELS)
+
     def render(self) -> list[str]:
         return table(
             ["CaseID", "Check", "Result (Y/N)", "Detail"],

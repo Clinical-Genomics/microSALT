@@ -266,6 +266,14 @@ class ValidationSuite(Suite):
                 self._submit_fixture(fx)
             self.snapshot("descriptions", descriptions)
 
+    def required_checks(self) -> tuple[str, ...]:
+        rejected = tuple(
+            f"V{number}/{key}"
+            for number in range(1, 9)
+            for key in ("error_raised", "no_jobs", "no_db_rows")
+        )
+        return (*rejected, "V8/all_errors_listed", "V9/accepted", "V9/validation_seconds")
+
     def render(self) -> list[str]:
         descriptions = self.get_snapshot("descriptions") or {}
         rows = []

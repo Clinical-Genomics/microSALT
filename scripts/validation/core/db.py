@@ -1,5 +1,7 @@
 """Read-only snapshots of the microSALT database used by the checks."""
 
+from contextlib import closing
+
 from microSALT.store.database import get_session, initialize_database
 from microSALT.store.orm_models import (
     Expacs,
@@ -41,7 +43,10 @@ class Database:
 
     def snapshot_project(self, project: str) -> dict:
         """Per-sample typing, metadata and QC values plus typing row counts."""
-        self.session.expire_all()
+        with closing(self.session):
+            return self._snapshot_project(project)
+
+    def _snapshot_project(self, project: str) -> dict:
         samples = {}
         rows = (
             self.session.query(Samples).filter(Samples.CG_ID_project == project).all()
@@ -65,20 +70,24 @@ class Database:
                     )
                 ),
             }
-        return {"samples": samples, "reports": self.report_versions(project)}
+        return {"samples": samples, "reports": self._report_versions(project)}
 
     def row_counts(self) -> dict[str, int]:
-        return {
-            "projects": self.session.query(Projects).count(),
-            "samples": self.session.query(Samples).count(),
-            "seq_types": self.session.query(Seq_types).count(),
-            "resistances": self.session.query(Resistances).count(),
-            "expacs": self.session.query(Expacs).count(),
-            "reports": self.session.query(Reports).count(),
-        }
+        with closing(self.session):
+            return {
+                "projects": self.session.query(Projects).count(),
+                "samples": self.session.query(Samples).count(),
+                "seq_types": self.session.query(Seq_types).count(),
+                "resistances": self.session.query(Resistances).count(),
+                "expacs": self.session.query(Expacs).count(),
+                "reports": self.session.query(Reports).count(),
+            }
 
     def report_versions(self, project: str) -> list[dict]:
-        self.session.expire_all()
+        with closing(self.session):
+            return self._report_versions(project)
+
+    def _report_versions(self, project: str) -> list[dict]:
         reports = (
             self.session.query(Reports)
             .filter(Reports.CG_ID_project == project)
@@ -95,27 +104,24 @@ class Database:
         ]
 
     def sample(self, sample_id: str) -> Samples | None:
-        self.session.expire_all()
-        return (
-            self.session.query(Samples)
-            .filter(Samples.CG_ID_sample == sample_id)
-            .first()
-        )
+        with closing(self.session):
+            return self.session.query(Samples).filter_by(CG_ID_sample=sample_id).first()
 
     def project_sample_ids(self, project: str) -> list[str]:
-        self.session.expire_all()
-        rows = self.session.query(Samples.CG_ID_sample).filter(
-            Samples.CG_ID_project == project
-        )
-        return sorted(row[0] for row in rows)
+        with closing(self.session):
+            rows = self.session.query(Samples.CG_ID_sample).filter(
+                Samples.CG_ID_project == project
+            )
+            return sorted(row[0] for row in rows)
 
     def report_sample_ids(
         self, project: str, sample_ids: list[str] | None
     ) -> list[str]:
         from microSALT.server.views import gen_reportdata
 
-        data = gen_reportdata(project, sample_ids=sample_ids)
-        return sorted(s.CG_ID_sample for s in data["samples"])
+        with closing(self.session):
+            data = gen_reportdata(project, sample_ids=sample_ids)
+            return sorted(s.CG_ID_sample for s in data["samples"])
 
 
 def diff_typing(before: dict, after: dict) -> list[str]:
@@ -145,6 +151,7 @@ def diff_qc(before: dict, after: dict, rel_tol: float = 0.01) -> list[str]:
     for sid, old in before["samples"].items():
         new = after["samples"].get(sid)
         if new is None:
+            problems.append(f"{sid}: sample missing after QC-only run")
             continue
         for key in QC_METRICS:
             a, b = old["qc"][key], new["qc"][key]

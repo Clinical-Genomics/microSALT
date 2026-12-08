@@ -109,6 +109,12 @@ class StabilitySuite(Suite):
             f"compare_typing_reports exit {proc.returncode} ({old.name} vs {new.name})",
         )
 
+    def required_checks(self) -> tuple[str, ...]:
+        return (
+            *(f"{case.name}/analysis_complete" for case in self.cases),
+            *(f"{case.name}/typing_concordant" for case in self.cases if case.old_typing_report),
+        )
+
     def render(self) -> list[str]:
         lines = ["#### Analysis Command", ""]
         lines += table(

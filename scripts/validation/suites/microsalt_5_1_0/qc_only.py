@@ -180,6 +180,19 @@ class QcOnlySuite(Suite):
             )
             self._finish_case(case)
 
+    def required_checks(self) -> tuple[str, ...]:
+        return tuple(
+            f"{case.name}/{key}"
+            for case in self.cases
+            for key in (
+                "runfile_qc_only",
+                "mailjob_qc_track",
+                "finish_ok",
+                "outputs_qc_only",
+                "qc_metrics_concordant",
+            )
+        )
+
     def render(self) -> list[str]:
         lines = table(
             [

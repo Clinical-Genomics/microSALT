@@ -134,6 +134,8 @@ class ReferenceSuite(Suite):
         )
 
         if selected is None or "R7" in selected:
+            # The resolver constructs a DB_Manipulator in this process.
+            _ = self.ctx.db
             root = fx.fresh("R7")
             sample, fastq = fx.synthetic_sample(base, opt.project, 7)
             sampleinfo = fx.write_json(root / "sampleinfo.json", sample)
@@ -328,8 +330,8 @@ class ReferenceSuite(Suite):
                 f"ST before {before}, after re-run without MLST scheme {after}",
             )
 
-    def result(self) -> str:
-        required = (
+    def required_checks(self) -> tuple[str, ...]:
+        return (
             "R1/result",
             "R1/completed",
             "R2/result",
@@ -344,12 +346,6 @@ class ReferenceSuite(Suite):
             "R6/result",
             "R7/result",
         )
-        checks = [self.get_check(key) for key in required]
-        if any(check and check["passed"] is False for check in checks):
-            return "FAIL"
-        if any(not check or check["passed"] is None for check in checks):
-            return "INCOMPLETE"
-        return "PASS"
 
     def render(self) -> list[str]:
         descriptions = self.get_snapshot("descriptions") or {}
